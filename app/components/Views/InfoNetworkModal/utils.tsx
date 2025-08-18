@@ -1,9 +1,10 @@
 import { InteractionManager } from 'react-native';
 import { toggleInfoNetworkModal } from '../../../actions/modals';
-import { AnyAction, Dispatch } from 'redux';
+import { Dispatch } from 'redux';
+import { RootAction } from '../../../reducers';
 
 export const handleNetworkSwitch = (
-  dispatch: Dispatch<AnyAction>,
+  dispatch: Dispatch<RootAction>,
   networkOnboarded: boolean,
   isOnBridgeRoute: boolean,
 ) => {
