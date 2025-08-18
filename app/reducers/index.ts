@@ -38,6 +38,14 @@ import performanceReducer, {
 } from '../core/redux/slices/performance';
 import cardReducer from '../core/redux/slices/card';
 import { isTest } from '../util/test/utils';
+import { SettingsState } from './settings/types';
+import { BookmarksState } from './bookmarks/types';
+import { BrowserState } from './browser/types';
+import { UserAction } from '../actions/user/types';
+import { OnboardingActionTypes } from '../actions/onboarding';
+import { SettingsAction } from '../actions/settings/types';
+import { BookmarksAction } from '../actions/bookmarks/types';
+import { BrowserAction } from '../actions/browser/types';
 
 /**
  * Infer state from a reducer
@@ -46,80 +54,37 @@ import { isTest } from '../util/test/utils';
  */
 export type StateFromReducer<reducer> = reducer extends Reducer<
   infer State,
-  // TODO: Replace "any" with type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  any
+  infer Action
 >
   ? State
   : never;
 
-// TODO: Convert all reducers to valid TypeScript Redux reducers, and add them
-// to this type. Once that is complete, we can automatically generate this type
-// using the `StateFromReducersMapObject` type from redux.
 export interface RootState {
-  // TODO: Replace "any" with type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  legalNotices: any;
-  // TODO: Replace "any" with type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  collectibles: any;
+  legalNotices: StateFromReducer<typeof legalNoticesReducer>;
+  collectibles: StateFromReducer<typeof collectiblesReducer>;
   engine: { backgroundState: EngineState };
-  // TODO: Replace "any" with type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  privacy: any;
-  // TODO: Replace "any" with type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  bookmarks: any;
-  // TODO: Replace "any" with type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  browser: any;
-  // TODO: Replace "any" with type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  modals: any;
-  // TODO: Replace "any" with type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  settings: any;
-  // TODO: Replace "any" with type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  alert: any;
-  // TODO: Replace "any" with type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  transaction: any;
+  privacy: StateFromReducer<typeof privacyReducer>;
+  bookmarks: BookmarksState;
+  browser: BrowserState;
+  modals: StateFromReducer<typeof modalsReducer>;
+  settings: SettingsState;
+  alert: StateFromReducer<typeof alertReducer>;
+  transaction: StateFromReducer<typeof transactionReducer>;
   user: UserState;
-  // TODO: Replace "any" with type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  wizard: any;
+  wizard: StateFromReducer<typeof wizardReducer>;
   onboarding: OnboardingState;
-  // TODO: Replace "any" with type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  notification: any;
-  // TODO: Replace "any" with type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  swaps: any;
+  notification: StateFromReducer<typeof notificationReducer>;
+  swaps: StateFromReducer<typeof swapsReducer>;
   fiatOrders: StateFromReducer<typeof fiatOrders>;
-  // TODO: Replace "any" with type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  infuraAvailability: any;
+  infuraAvailability: StateFromReducer<typeof infuraAvailabilityReducer>;
   navigation: NavigationState;
-  // The networkOnboarded reducer is TypeScript but not yet a valid reducer
-  // TODO: Replace "any" with type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  networkOnboarded: any;
+  networkOnboarded: StateFromReducer<typeof networkOnboardReducer>;
   security: SecurityState;
   sdk: StateFromReducer<typeof sdkReducer>;
-  // The experimentalSettings reducer is TypeScript but not yet a valid reducer
-  // TODO: Replace "any" with type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  experimentalSettings: any;
-  // TODO: Replace "any" with type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  signatureRequest: any;
-  // TODO: Replace "any" with type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  rpcEvents: any;
-  // TODO: Replace "any" with type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  accounts: any;
+  experimentalSettings: StateFromReducer<typeof experimentalSettingsReducer>;
+  signatureRequest: StateFromReducer<typeof signatureRequestReducer>;
+  rpcEvents: StateFromReducer<typeof rpcEventReducer>;
+  accounts: StateFromReducer<typeof accountsReducer>;
   inpageProvider: StateFromReducer<typeof inpageProviderReducer>;
   confirmationMetrics: StateFromReducer<typeof confirmationMetricsReducer>;
   originThrottling: StateFromReducer<typeof originThrottlingReducer>;
@@ -134,8 +99,6 @@ export interface RootState {
 const baseReducers = {
   legalNotices: legalNoticesReducer,
   collectibles: collectiblesReducer,
-  // TODO: Replace "any" with type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   engine: engineReducer as any,
   privacy: privacyReducer,
   bookmarks: bookmarksReducer,
@@ -174,10 +137,14 @@ if (isTest) {
   baseReducers.performance = performanceReducer;
 }
 
-// TODO: Fix the Action type. It's set to `any` now because some of the
-// TypeScript reducers have invalid actions
-// TODO: Replace "any" with type
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const rootReducer = combineReducers<RootState, any>(baseReducers);
+export type RootAction = 
+  | UserAction
+  | OnboardingActionTypes
+  | SettingsAction
+  | BookmarksAction
+  | BrowserAction
+  | { type: string; [key: string]: any };
+
+const rootReducer = combineReducers<RootState, RootAction>(baseReducers);
 
 export default rootReducer;
