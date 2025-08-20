@@ -30,7 +30,7 @@ export const shouldShowNewPrivacyToastSelector = (
 
   if (newPrivacyPolicyToastClickedOrClosed) return false;
 
-  const shownDate = new Date(newPrivacyPolicyToastShownDate);
+  const shownDate = new Date(newPrivacyPolicyToastShownDate || 0);
 
   const oneDayInMilliseconds = 24 * 60 * 60 * 1000;
   const isRecent =
@@ -44,17 +44,13 @@ export const shouldShowNewPrivacyToastSelector = (
 };
 
 export interface LegalNoticesAction extends Action {
-  newPrivacyPolicyToastShownDate: boolean;
-  payload: number;
+  type: string;
+  payload?: number;
 }
 
 const legalNoticesReducer = (
   state = initialState,
-  action: LegalNoticesAction = {
-    type: '',
-    newPrivacyPolicyToastShownDate: false,
-    payload: 0,
-  },
+  action: LegalNoticesAction,
 ) => {
   switch (action.type) {
     case ACTIONS.STORE_PRIVACY_POLICY_SHOWN_DATE: {
