@@ -2,7 +2,8 @@
 
 import { NavigationProp, ParamListBase } from '@react-navigation/native';
 import { ParseOutput } from 'eth-url-parser';
-import { AnyAction, Dispatch, Store } from 'redux';
+import { Dispatch, Store } from 'redux';
+import { AppAction } from '../../actions/types';
 import handleBrowserUrl from './Handlers/handleBrowserUrl';
 import handleEthereumUrl from './Handlers/handleEthereumUrl';
 import handleRampUrl from './Handlers/handleRampUrl';
@@ -27,7 +28,7 @@ class DeeplinkManager {
     navigation: NavigationProp<ParamListBase>;
     // TODO: Replace "any" with type
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    dispatch: Store<any, AnyAction>['dispatch'];
+    dispatch: Store<any, AppAction>['dispatch'];
   }) {
     this.navigation = navigation;
     this.pendingDeeplink = null;

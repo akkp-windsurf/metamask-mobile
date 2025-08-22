@@ -61,10 +61,13 @@ export type SendFlowAction =
 
 export type NotificationAction =
   | { type: 'SHOW_SIMPLE_NOTIFICATION'; id: string; autodismiss: boolean; title: string; description: string; status: string }
-  | { type: 'HIDE_SIMPLE_NOTIFICATION' }
+  | { type: 'HIDE_CURRENT_NOTIFICATION' }
+  | { type: 'HIDE_NOTIFICATION_BY_ID'; id: string }
   | { type: 'SHOW_TRANSACTION_NOTIFICATION'; autodismiss: boolean; transaction: any; status: string }
-  | { type: 'HIDE_TRANSACTION_NOTIFICATION' }
-  | { type: 'REMOVE_NOT_VISIBLE_NOTIFICATION'; id: string }
+  | { type: 'REMOVE_NOT_VISIBLE_NOTIFICATIONS' }
+  | { type: 'REMOVE_NOTIFICATION_BY_ID'; id: string }
+  | { type: 'REMOVE_CURRENT_NOTIFICATION' }
+  | { type: 'REPLACE_NOTIFICATION_BY_ID'; notification: any; id: string }
   | { type: 'MODIFY_OR_SHOW_SIMPLE_NOTIFICATION'; autodismiss: boolean; title: string; description: string; status: string }
   | { type: 'MODIFY_OR_SHOW_TRANSACTION_NOTIFICATION'; autodismiss: boolean; transaction: any; status: string };
 
