@@ -1,8 +1,8 @@
-import { AnyAction, Store } from 'redux';
+import { Store } from 'redux';
 import { RootState } from '../../reducers';
+import { AppAction } from '../../actions/types';
 
 /**
  * Redux store type
- * TODO: Replace AnyAction with union type of all actions
  */
-export type ReduxStore = Store<RootState, AnyAction>;
+export type ReduxStore = Store<RootState, AppAction>;

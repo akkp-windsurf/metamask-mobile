@@ -1,4 +1,3 @@
-import { AnyAction } from 'redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { persistStore, persistReducer, Persistor } from 'redux-persist';
 import createSagaMiddleware from 'redux-saga';
@@ -15,9 +14,9 @@ import { onPersistedDataLoaded } from '../actions/user';
 import { toggleBasicFunctionality } from '../actions/settings';
 import Logger from '../util/Logger';
 import devToolsEnhancer from 'redux-devtools-expo-dev-plugin';
+import { AppAction } from '../actions/types';
 
-// TODO: Improve type safety by using real Action types instead of `AnyAction`
-const pReducer = persistReducer<RootState, AnyAction>(
+const pReducer = persistReducer<RootState, AppAction>(
   persistConfig,
   rootReducer,
 );
