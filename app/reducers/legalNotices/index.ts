@@ -1,12 +1,16 @@
 import { RootState } from '..';
-import { Action } from 'redux';
 import ACTIONS from './types';
 
 const currentDate = new Date(Date.now());
 const newPrivacyPolicyDate = new Date('2024-06-18T12:00:00Z');
 export const isPastPrivacyPolicyDate = currentDate >= newPrivacyPolicyDate;
 
-const initialState = {
+export interface LegalNoticesState {
+  newPrivacyPolicyToastClickedOrClosed: boolean;
+  newPrivacyPolicyToastShownDate: number | null;
+}
+
+const initialState: LegalNoticesState = {
   newPrivacyPolicyToastClickedOrClosed: false,
   newPrivacyPolicyToastShownDate: null,
 };
@@ -43,19 +47,15 @@ export const shouldShowNewPrivacyToastSelector = (
   );
 };
 
-export interface LegalNoticesAction extends Action {
-  newPrivacyPolicyToastShownDate: boolean;
-  payload: number;
+export interface LegalNoticesAction {
+  type: string;
+  payload?: number;
 }
 
 const legalNoticesReducer = (
-  state = initialState,
-  action: LegalNoticesAction = {
-    type: '',
-    newPrivacyPolicyToastShownDate: false,
-    payload: 0,
-  },
-) => {
+  state: LegalNoticesState = initialState,
+  action: LegalNoticesAction,
+): LegalNoticesState => {
   switch (action.type) {
     case ACTIONS.STORE_PRIVACY_POLICY_SHOWN_DATE: {
       if (state.newPrivacyPolicyToastShownDate !== null) {
@@ -64,7 +64,7 @@ const legalNoticesReducer = (
 
       return {
         ...state,
-        newPrivacyPolicyToastShownDate: action.payload,
+        newPrivacyPolicyToastShownDate: action.payload || null,
       };
     }
 
