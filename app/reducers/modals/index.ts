@@ -6,6 +6,8 @@ export interface ModalsState {
   dappTransactionModalVisible: boolean;
   signMessageModalVisible: boolean;
   infoNetworkModalVisible?: boolean;
+  receiveAsset?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  receiveModalVisible?: boolean;
 }
 
 interface ModalsAction {

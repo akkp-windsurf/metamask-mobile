@@ -4,7 +4,7 @@ import { createDeepEqualSelector } from './util';
 
 interface SiteItem {
   url: string;
-  name: string;
+  name?: string;
 }
 
 export const selectBrowserHistoryWithType = createDeepEqualSelector(
@@ -23,6 +23,10 @@ export const selectBrowserBookmarksWithType = createDeepEqualSelector(
   (bookmarks: SiteItem[]) =>
     bookmarks.map(
       (item) =>
-        ({ ...item, category: UrlAutocompleteCategory.Favorites } as const),
+        ({
+          ...item,
+          name: item.name || item.url,
+          category: UrlAutocompleteCategory.Favorites,
+        } as const),
     ),
 );

@@ -21,6 +21,9 @@ export interface NotificationItem {
 
 export interface NotificationState {
   notifications: NotificationItem[];
+  notification?: {
+    notificationsSettings?: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  };
 }
 
 export const initialState: NotificationState = {
