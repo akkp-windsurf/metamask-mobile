@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/default-param-last */
 import { REHYDRATE } from 'redux-persist';
 import { getTxData, getTxMeta } from '../../util/transaction-reducer-helpers';
 
@@ -81,8 +82,8 @@ const getAssetType = (
 };
 
 const transactionReducer = (
-  action: TransactionAction,
   state: TransactionState = initialState,
+  action: TransactionAction,
 ): TransactionState => {
   switch (action.type) {
     case REHYDRATE:

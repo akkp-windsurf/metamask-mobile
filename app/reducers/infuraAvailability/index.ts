@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/default-param-last */
 export interface InfuraAvailabilityState {
   isBlocked: boolean;
 }
@@ -19,8 +20,8 @@ export const getInfuraBlockedSelector = (state: {
 }) => state.infuraAvailability?.isBlocked;
 
 const infuraAvailabilityReducer = (
-  action: InfuraAvailabilityAction,
   state: InfuraAvailabilityState = initialState,
+  action: InfuraAvailabilityAction,
 ): InfuraAvailabilityState => {
   switch (action.type) {
     case INFURA_AVAILABILITY_BLOCKED:

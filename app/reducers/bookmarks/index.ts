@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/default-param-last */
 export interface BookmarkItem {
   url: string;
   name?: string;
@@ -11,8 +12,8 @@ interface BookmarksAction {
 }
 
 const bookmarksReducer = (
-  action: BookmarksAction,
   state: BookmarksState = [],
+  action: BookmarksAction,
 ): BookmarksState => {
   switch (action.type) {
     case 'ADD_BOOKMARK':

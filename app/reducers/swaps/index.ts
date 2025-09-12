@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/default-param-last */
 import { createSelector } from 'reselect';
 import { isMainnetByChainId } from '../../util/networks';
 import { safeToChecksumAddress, areAddressesEqual } from '../../util/address';
@@ -431,8 +432,8 @@ export const initialState: SwapsState = {
 };
 
 function swapsReducer(
-  action: SwapsAction,
   state: SwapsState = initialState,
+  action: SwapsAction,
 ): SwapsState {
   switch (action.type) {
     case SWAPS_SET_LIVENESS: {

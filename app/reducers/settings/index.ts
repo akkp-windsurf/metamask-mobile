@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/default-param-last */
 import AppConstants from '../../core/AppConstants';
 
 export interface SettingsState {
@@ -40,8 +41,8 @@ const initialState: SettingsState = {
 };
 
 const settingsReducer = (
-  action: SettingsAction,
   state: SettingsState = initialState,
+  action: SettingsAction,
 ): SettingsState => {
   switch (action.type) {
     case 'SET_SEARCH_ENGINE':

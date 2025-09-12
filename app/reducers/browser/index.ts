@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/default-param-last */
 import { BrowserActionTypes } from '../../actions/browser';
 import AppConstants from '../../core/AppConstants';
 import { appendURLParams } from '../../util/browser';
@@ -40,8 +41,8 @@ const initialState: BrowserState = {
 };
 
 const browserReducer = (
-  action: BrowserAction,
   state: BrowserState = initialState,
+  action: BrowserAction,
 ): BrowserState => {
   switch (action.type) {
     case BrowserActionTypes.ADD_TO_VIEWED_DAPP: {

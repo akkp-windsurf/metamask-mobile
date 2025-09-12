@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/default-param-last */
 import { createSelector } from 'reselect';
 import { NotificationTypes } from '../../util/notifications';
 const { TRANSACTION, SIMPLE } = NotificationTypes;
@@ -68,8 +69,8 @@ interface NotificationAction {
 }
 
 const notificationReducer = (
-  action: NotificationAction,
   state: NotificationState = initialState,
+  action: NotificationAction,
 ): NotificationState => {
   const { notifications } = state;
   switch (action.type) {

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/default-param-last */
 import { REHYDRATE } from 'redux-persist';
 
 export interface WizardState {
@@ -14,8 +15,8 @@ const initialState: WizardState = {
 };
 
 const onboardingWizardReducer = (
-  action: WizardAction,
   state: WizardState = initialState,
+  action: WizardAction,
 ): WizardState => {
   switch (action.type) {
     case REHYDRATE:

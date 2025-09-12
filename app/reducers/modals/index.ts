@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/default-param-last */
 export interface ModalsState {
   networkModalVisible: boolean;
   shouldNetworkSwitchPopToWallet: boolean;
@@ -22,8 +23,8 @@ const initialState: ModalsState = {
 };
 
 const modalsReducer = (
-  action: ModalsAction,
   state: ModalsState = initialState,
+  action: ModalsAction,
 ): ModalsState => {
   switch (action.type) {
     case 'TOGGLE_NETWORK_MODAL':

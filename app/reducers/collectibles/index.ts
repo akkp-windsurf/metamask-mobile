@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/default-param-last */
 import { createSelector } from 'reselect';
 import { KnownCaipNamespace } from '@metamask/utils';
 import { selectChainId } from '../../selectors/networkController';
@@ -177,8 +178,8 @@ const initialState: CollectiblesState = {
 };
 
 const collectiblesFavoritesReducer = (
-  action: CollectiblesAction,
   state: CollectiblesState = initialState,
+  action: CollectiblesAction,
 ): CollectiblesState => {
   switch (action.type) {
     case ADD_FAVORITE_COLLECTIBLE: {

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/default-param-last */
 export interface PrivacyState {
   approvedHosts: Record<string, boolean>;
   revealSRPTimestamps: number[];
@@ -15,8 +16,8 @@ const initialState: PrivacyState = {
 };
 
 const privacyReducer = (
-  action: PrivacyAction,
   state: PrivacyState = initialState,
+  action: PrivacyAction,
 ): PrivacyState => {
   const newHosts = { ...state.approvedHosts };
   switch (action.type) {

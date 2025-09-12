@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/default-param-last */
 export interface AlertState {
   isVisible: boolean;
   autodismiss: number | null;
@@ -20,8 +21,8 @@ const initialState: AlertState = {
 };
 
 const alertReducer = (
-  action: AlertAction,
   state: AlertState = initialState,
+  action: AlertAction,
 ): AlertState => {
   switch (action.type) {
     case 'SHOW_ALERT':
