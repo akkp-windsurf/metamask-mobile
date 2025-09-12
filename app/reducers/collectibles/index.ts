@@ -23,13 +23,17 @@ export const collectibleContractsSelector = createSelector(
   selectChainId,
   selectAllNftContracts,
   (address, chainId, allNftContracts) =>
-    allNftContracts[address]?.[chainId] || [],
+    address && chainId
+      ? allNftContracts[address]?.[
+          chainId as keyof (typeof allNftContracts)[string]
+        ] || []
+      : [],
 );
 
 export const multichainCollectibleContractsSelector = createSelector(
   selectSelectedInternalAccountAddress,
   selectAllNftContracts,
-  (address, allNftContracts) => allNftContracts[address] || {},
+  (address, allNftContracts) => (address ? allNftContracts[address] || {} : {}),
 );
 
 export const multichainCollectibleContractsByEnabledNetworksSelector =
@@ -38,6 +42,7 @@ export const multichainCollectibleContractsByEnabledNetworksSelector =
     selectAllNftContracts,
     selectEnabledNetworksByNamespace,
     (address, allNftContracts, enabledNetworks) => {
+      if (!address) return {};
       const addressContracts = allNftContracts[address];
 
       if (!addressContracts || Object.keys(addressContracts).length === 0) {
@@ -55,15 +60,19 @@ export const multichainCollectibleContractsByEnabledNetworksSelector =
       }
 
       const enabledChainIds = Object.keys(enabledNetworksForEip155).filter(
-        (chainId) => enabledNetworksForEip155[chainId],
+        (chainId) =>
+          enabledNetworksForEip155[
+            chainId as keyof typeof enabledNetworksForEip155
+          ],
       );
 
       if (enabledChainIds.length === 0) {
         return {};
       }
 
-      return enabledChainIds.reduce((acc, chainId) => {
-        acc[chainId] = addressContracts[chainId] || [];
+      return enabledChainIds.reduce((acc: Record<string, unknown>, chainId) => {
+        acc[chainId] =
+          addressContracts?.[chainId as keyof typeof addressContracts] || [];
         return acc;
       }, {});
     },
@@ -73,13 +82,16 @@ export const collectiblesSelector = createDeepEqualSelector(
   selectSelectedInternalAccountAddress,
   selectChainId,
   selectAllNfts,
-  (address, chainId, allNfts) => allNfts[address]?.[chainId] || [],
+  (address, chainId, allNfts) =>
+    address && chainId
+      ? allNfts[address]?.[chainId as keyof (typeof allNfts)[string]] || []
+      : [],
 );
 
 export const multichainCollectiblesSelector = createDeepEqualSelector(
   selectSelectedInternalAccountAddress,
   selectAllNfts,
-  (address, allNfts) => allNfts[address] || {},
+  (address, allNfts) => (address ? allNfts[address] || {} : {}),
 );
 
 export const multichainCollectiblesByEnabledNetworksSelector =
@@ -88,6 +100,7 @@ export const multichainCollectiblesByEnabledNetworksSelector =
     selectAllNfts,
     selectEnabledNetworksByNamespace,
     (address, allNfts, enabledNetworks) => {
+      if (!address) return {};
       const addressNfts = allNfts[address];
 
       if (!addressNfts || Object.keys(addressNfts).length === 0) {
@@ -105,7 +118,10 @@ export const multichainCollectiblesByEnabledNetworksSelector =
       }
 
       const enabledChainIds = Object.keys(enabledNetworksForEip155).filter(
-        (chainId) => enabledNetworksForEip155[chainId],
+        (chainId) =>
+          enabledNetworksForEip155[
+            chainId as keyof typeof enabledNetworksForEip155
+          ],
       );
 
       if (enabledChainIds.length === 0) {
@@ -116,8 +132,8 @@ export const multichainCollectiblesByEnabledNetworksSelector =
 
       return Object.keys(addressNfts)
         .filter((chainId) => enabledChainIdsSet.has(chainId))
-        .reduce((acc, chainId) => {
-          acc[chainId] = addressNfts[chainId];
+        .reduce((acc: Record<string, unknown>, chainId) => {
+          acc[chainId] = addressNfts[chainId as keyof typeof addressNfts];
           return acc;
         }, {});
     },
@@ -127,7 +143,8 @@ export const favoritesCollectiblesSelector = createSelector(
   selectSelectedInternalAccountAddress,
   selectChainId,
   favoritesSelector,
-  (address, chainId, favorites) => favorites[address]?.[chainId] || [],
+  (address, chainId, favorites) =>
+    address && chainId ? favorites[address]?.[chainId] || [] : [],
 );
 
 export const isCollectibleInFavoritesSelector = createSelector(
@@ -136,7 +153,7 @@ export const isCollectibleInFavoritesSelector = createSelector(
   (favoriteCollectibles, collectible) =>
     Boolean(
       favoriteCollectibles.find(
-        ({ tokenId, address }) =>
+        ({ tokenId, address }: CollectibleItem) =>
           // TO DO: Remove after moving favorites to controllers.
           compareTokenIds(tokenId, collectible.tokenId) &&
           address === collectible.address,
@@ -145,10 +162,13 @@ export const isCollectibleInFavoritesSelector = createSelector(
 );
 
 const getFavoritesCollectibles = (
-  favoriteCollectibles,
-  selectedAddress,
-  chainId,
-) => favoriteCollectibles[selectedAddress]?.[chainId] || [];
+  favoriteCollectibles: Record<string, Record<string, CollectibleItem[]>>,
+  selectedAddress: string | undefined,
+  chainId: string | undefined,
+) =>
+  selectedAddress && chainId
+    ? favoriteCollectibles[selectedAddress]?.[chainId] || []
+    : [];
 
 export const ADD_FAVORITE_COLLECTIBLE = 'ADD_FAVORITE_COLLECTIBLE';
 export const REMOVE_FAVORITE_COLLECTIBLE = 'REMOVE_FAVORITE_COLLECTIBLE';
@@ -184,6 +204,7 @@ const collectiblesFavoritesReducer = (
   switch (action.type) {
     case ADD_FAVORITE_COLLECTIBLE: {
       const { selectedAddress, chainId, collectible } = action;
+      if (!selectedAddress || !chainId || !collectible) return state;
       const collectibles = getFavoritesCollectibles(
         state.favorites,
         selectedAddress,
@@ -208,13 +229,14 @@ const collectiblesFavoritesReducer = (
     }
     case REMOVE_FAVORITE_COLLECTIBLE: {
       const { selectedAddress, chainId, collectible } = action;
+      if (!selectedAddress || !chainId || !collectible) return state;
       const collectibles = getFavoritesCollectibles(
         state.favorites,
         selectedAddress,
         chainId,
       );
       const indexToRemove = collectibles.findIndex(
-        ({ tokenId, address }) =>
+        ({ tokenId, address }: CollectibleItem) =>
           // TO DO: Remove after moving favorites to controllers.
           compareTokenIds(tokenId, collectible.tokenId) &&
           address === collectible.address,
