@@ -1,6 +1,21 @@
 import { SET_TRANSACTION_SEND_FLOW_CONTEXTUAL_CHAIN_ID } from '../../actions/sendFlow';
 
-export const initialState = {
+export interface NetworkOnboardedState {
+  networkOnboardedState: Record<string, boolean>;
+  networkState: {
+    showNetworkOnboarding: boolean;
+    nativeToken: string;
+    networkType: string;
+    networkUrl: string;
+  };
+  switchedNetwork: {
+    networkUrl: string;
+    networkStatus: boolean;
+  };
+  sendFlowChainId: string | null;
+}
+
+export const initialState: NetworkOnboardedState = {
   networkOnboardedState: {},
   networkState: {
     showNetworkOnboarding: false,
@@ -21,19 +36,20 @@ export const initialState = {
  * @returns
  */
 
+interface NetworkOnboardAction {
+  nativeToken: string;
+  networkType: string;
+  networkUrl: string;
+  networkStatus: boolean;
+  showNetworkOnboarding: boolean;
+  type: string;
+  chainId?: string;
+  payload?: string | null;
+}
+
 function networkOnboardReducer(
-  state = initialState,
-  action: {
-    nativeToken: string;
-    networkType: string;
-    networkUrl: string;
-    networkStatus: boolean;
-    showNetworkOnboarding: boolean;
-    type: string;
-    chainId?: string;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    payload: any;
-  } = {
+  state: NetworkOnboardedState = initialState,
+  action: NetworkOnboardAction = {
     nativeToken: '',
     networkType: '',
     networkUrl: '',
@@ -43,7 +59,7 @@ function networkOnboardReducer(
     chainId: undefined,
     payload: undefined,
   },
-) {
+): NetworkOnboardedState {
   switch (action.type) {
     case 'SHOW_NETWORK_ONBOARDING':
       return {
@@ -74,13 +90,13 @@ function networkOnboardReducer(
         },
         networkOnboardedState: {
           ...state.networkOnboardedState,
-          [action.payload]: true,
+          [action.payload as string]: true,
         },
       };
     case SET_TRANSACTION_SEND_FLOW_CONTEXTUAL_CHAIN_ID: {
       return {
         ...state,
-        sendFlowChainId: action.chainId,
+        sendFlowChainId: action.chainId || null,
       };
     }
     default:

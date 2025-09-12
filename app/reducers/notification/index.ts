@@ -1,8 +1,32 @@
+/* eslint-disable @typescript-eslint/default-param-last */
 import { createSelector } from 'reselect';
 import { NotificationTypes } from '../../util/notifications';
 const { TRANSACTION, SIMPLE } = NotificationTypes;
 
-export const initialState = {
+interface TransactionData {
+  id: string;
+  [key: string]: unknown;
+}
+
+export interface NotificationItem {
+  id: string;
+  isVisible: boolean;
+  autodismiss: number | null;
+  type: string;
+  title?: string;
+  description?: string;
+  status?: string;
+  transaction?: TransactionData;
+}
+
+export interface NotificationState {
+  notifications: NotificationItem[];
+  notification?: {
+    notificationsSettings?: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  };
+}
+
+export const initialState: NotificationState = {
   notifications: [],
 };
 
@@ -21,11 +45,12 @@ export const ACTIONS = {
   UPDATE_NOTIFICATION_STATUS: 'UPDATE_NOTIFICATION_STATUS',
 };
 
-const enqueue = (notifications, notification) => [
-  ...notifications,
-  notification,
-];
-const dequeue = (notifications) => notifications.slice(1);
+const enqueue = (
+  notifications: NotificationItem[],
+  notification: NotificationItem,
+): NotificationItem[] => [...notifications, notification];
+const dequeue = (notifications: NotificationItem[]): NotificationItem[] =>
+  notifications.slice(1);
 
 export const currentNotificationSelector = createSelector(
   (
@@ -35,7 +60,21 @@ export const currentNotificationSelector = createSelector(
   (notifications) => notifications[0] || {},
 );
 
-const notificationReducer = (state = initialState, action) => {
+interface NotificationAction {
+  type: string;
+  id?: string;
+  autodismiss?: number | null;
+  transaction?: TransactionData;
+  status?: string;
+  title?: string;
+  description?: string;
+  notification?: NotificationItem;
+}
+
+const notificationReducer = (
+  state: NotificationState = initialState,
+  action: NotificationAction,
+): NotificationState => {
   const { notifications } = state;
   switch (action.type) {
     // make current notification isVisible props false
@@ -75,9 +114,9 @@ const notificationReducer = (state = initialState, action) => {
             {
               ...notifications[index],
               ...{
-                id: action.transaction.id,
+                id: action.transaction?.id || '',
                 isVisible: true,
-                autodismiss: action.autodismiss,
+                autodismiss: action.autodismiss || null,
                 transaction: action.transaction,
                 status: action.status,
                 type: TRANSACTION,
@@ -90,9 +129,9 @@ const notificationReducer = (state = initialState, action) => {
       return {
         ...state,
         notifications: enqueue(notifications, {
-          id: action.transaction.id,
+          id: action.transaction?.id || '',
           isVisible: true,
-          autodismiss: action.autodismiss,
+          autodismiss: action.autodismiss || null,
           transaction: action.transaction,
           status: action.status,
           type: TRANSACTION,
@@ -109,9 +148,9 @@ const notificationReducer = (state = initialState, action) => {
             {
               ...notifications[index],
               ...{
-                id: action.id,
+                id: action.id || '',
                 isVisible: true,
-                autodismiss: action.autodismiss,
+                autodismiss: action.autodismiss || null,
                 title: action.title,
                 description: action.description,
                 status: action.status,
@@ -125,9 +164,9 @@ const notificationReducer = (state = initialState, action) => {
       return {
         ...state,
         notifications: enqueue(notifications, {
-          id: action.id,
+          id: action.id || '',
           isVisible: true,
-          autodismiss: action.autodismiss,
+          autodismiss: action.autodismiss || null,
           title: action.title,
           description: action.description,
           status: action.status,
@@ -144,7 +183,12 @@ const notificationReducer = (state = initialState, action) => {
         ...state,
         notifications: [
           ...notifications.slice(0, index),
-          action.notification,
+          action.notification || {
+            id: '',
+            isVisible: false,
+            autodismiss: null,
+            type: '',
+          },
           ...notifications.slice(index + 1),
         ],
       };
@@ -165,7 +209,7 @@ const notificationReducer = (state = initialState, action) => {
       return {
         ...state,
         notifications: enqueue(notifications, {
-          id: action.id,
+          id: action.id || '',
           isVisible: true,
           autodismiss: action.autodismiss || 5000,
           title: action.title,
@@ -179,7 +223,7 @@ const notificationReducer = (state = initialState, action) => {
       return {
         ...state,
         notifications: enqueue(notifications, {
-          id: action.transaction.id,
+          id: action.transaction?.id || '',
           isVisible: true,
           autodismiss: action.autodismiss || 5000,
           transaction: action.transaction,
