@@ -2,7 +2,6 @@
 import { createSelector } from 'reselect';
 import { isMainnetByChainId } from '../../util/networks';
 import { safeToChecksumAddress, areAddressesEqual } from '../../util/address';
-import { lte } from '../../util/lodash';
 import {
   selectChainId,
   selectEvmChainId,
@@ -28,7 +27,7 @@ import { SolScope } from '@metamask/keyring-api';
 export const getFeatureFlagChainId = (chainId: string) =>
   typeof __DEV__ !== 'undefined' &&
   __DEV__ &&
-  allowedTestnetChainIds.includes(chainId)
+  allowedTestnetChainIds.includes(chainId as `0x${string}`)
     ? NETWORKS_CHAIN_ID.MAINNET
     : chainId;
 
@@ -101,7 +100,9 @@ function addMetadata(
     return tokens;
   }
   return tokens.map((token) => {
-    const tokenMetadata = tokenList[safeToChecksumAddress(token.address)];
+    const checksumAddress = safeToChecksumAddress(token.address);
+    if (!checksumAddress) return token;
+    const tokenMetadata = tokenList[checksumAddress];
     if (tokenMetadata) {
       return { ...token, name: tokenMetadata.name };
     }
@@ -252,7 +253,7 @@ const swapsControllerAndUserTokensMultichain = createDeepEqualSelector(
     const userTokensFlat = [];
     if (allTokens && currentUserAddress) {
       for (const chainId in allTokens) {
-        const chainTokens = allTokens[chainId];
+        const chainTokens = allTokens[chainId as `0x${string}`];
         if (!chainTokens?.[currentUserAddress]) continue;
 
         const userTokensForChain = chainTokens[currentUserAddress];
@@ -300,7 +301,7 @@ export const swapsTokensObjectSelector = createSelector(
       return {};
     }
 
-    const result = {};
+    const result: Record<string, undefined> = {};
     for (const token of tokens) {
       result[token.address] = undefined;
     }
@@ -319,7 +320,7 @@ export const swapsTokensMultiChainObjectSelector = createSelector(
       return {};
     }
 
-    const result = {};
+    const result: Record<string, undefined> = {};
     for (const token of tokens) {
       result[token.address] = undefined;
     }
@@ -342,8 +343,12 @@ export const swapsTokensWithBalanceSelector = createSelector(
     }
     const baseTokens = tokens;
     const tokensAddressesWithBalance = Object.entries(balances)
-      .filter(([, balance]) => balance !== 0)
-      .sort(([, balanceA], [, balanceB]) => (lte(balanceB, balanceA) ? -1 : 1))
+      .filter(([, balance]) => Number(balance) !== 0)
+      .sort(([, balanceA], [, balanceB]) => {
+        const numA = Number(balanceA);
+        const numB = Number(balanceB);
+        return numB > numA ? -1 : numB < numA ? 1 : 0;
+      })
       .map(([address]) => address.toLowerCase());
     const tokensWithBalance = [];
     const originalTokens = [];
@@ -391,7 +396,7 @@ export const swapsTopAssetsSelector = createSelector(
       return [];
     }
     const result = topAssetsData
-      .map(({ address }) =>
+      .map(({ address }: { address: string }) =>
         tokens?.find((token) => areAddressesEqual(token.address, address)),
       )
       .filter(Boolean);
@@ -488,16 +493,29 @@ function swapsReducer(
           typeof featureFlags[chainName] === 'object'
         ) {
           const chainFeatureFlags = featureFlags[chainName];
-          const chainLiveness = getSwapsLiveness(featureFlags, chainIdForName);
+          const chainLiveness = getSwapsLiveness(
+            featureFlags,
+            chainIdForName as `0x${string}`,
+          );
 
-          newState[chainIdForName] = {
-            ...state[chainIdForName],
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (newState as Record<string, SwapsChainState | boolean | any>)[
+            chainIdForName
+          ] = {
+            ...(state[chainIdForName] as SwapsChainState),
             featureFlags: chainFeatureFlags,
             isLive: chainLiveness,
           };
 
           if (chainIdForName === chainId && rawChainId !== chainId) {
-            newState[rawChainId] = newState[chainIdForName];
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (newState as Record<string, SwapsChainState | boolean | any>)[
+              rawChainId
+            ] =
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              (newState as Record<string, SwapsChainState | boolean | any>)[
+                chainIdForName
+              ];
           }
         }
       });
