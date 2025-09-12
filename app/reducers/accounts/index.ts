@@ -1,4 +1,9 @@
-import { AccountsActionType, iAccountActions } from '../../actions/accounts';
+import { AccountsActionType } from '../../actions/accounts';
+
+export interface iAccountActions {
+  type: string;
+  reloadAccounts: boolean;
+}
 
 /**
  * Interface for defining what properties will be defined in store
@@ -6,6 +11,8 @@ import { AccountsActionType, iAccountActions } from '../../actions/accounts';
 export interface iAccountEvent {
   reloadAccounts: boolean;
 }
+
+export type AccountsState = iAccountEvent;
 
 /**
  * Initial state of the Accounts event flow
@@ -21,12 +28,9 @@ const initialState: iAccountEvent = {
  * @returns {iAccountEvent}: the new state of the Accounts event flow
  */
 const accountReducer = (
-  state = initialState,
-  action: iAccountActions = {
-    type: '',
-    reloadAccounts: false,
-  },
-) => {
+  state: iAccountEvent = initialState,
+  action: iAccountActions,
+): iAccountEvent => {
   switch (action.type) {
     case AccountsActionType.SET_RELOAD_ACCOUNTS:
       return {

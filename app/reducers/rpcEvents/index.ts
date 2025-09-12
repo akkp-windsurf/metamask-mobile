@@ -11,7 +11,14 @@
  * if your RPC didn't belong to any event group, just use RPC name as event group name for that RPC. (**Causion**: please make sure the RPC name is unique)
  */
 
-import { ActionType, iEventAction } from '../../actions/rpcEvents';
+import { ActionType } from '../../actions/rpcEvents';
+
+export interface iEventAction {
+  type: string;
+  rpcName: string;
+  eventStage?: string;
+  error?: Error;
+}
 
 /**
  * Mapping of RPC name to supported event group name
@@ -62,6 +69,8 @@ export interface iEventGroup {
   signingEvent: iEventStage;
 }
 
+export type RpcEventsState = iEventGroup;
+
 /**
  * Initial state of the RPC event flow
  */
@@ -79,12 +88,9 @@ const initialState: Readonly<iEventGroup> = {
  * @returns {iRPCFlowStage} - the new state of the sign message flow
  */
 const signMessageReducer = (
-  state = initialState,
-  action: iEventAction = {
-    type: '',
-    rpcName: '',
-  },
-) => {
+  state: iEventGroup = initialState,
+  action: iEventAction,
+): iEventGroup => {
   const eventGroup: string | undefined = rpcToEventGroupMap.get(action.rpcName);
 
   if (!eventGroup || !state[eventGroup as keyof iEventGroup]) {

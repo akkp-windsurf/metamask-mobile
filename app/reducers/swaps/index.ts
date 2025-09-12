@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/default-param-last */
+
 import { createSelector } from 'reselect';
 import { isMainnetByChainId } from '../../util/networks';
 import { safeToChecksumAddress, areAddressesEqual } from '../../util/address';
@@ -24,9 +26,9 @@ import { SolScope } from '@metamask/keyring-api';
 
 // If we are in dev and on a testnet, just use mainnet feature flags,
 // since we don't have feature flags for testnets in the API
-export const getFeatureFlagChainId = (chainId) =>
-  typeof __DEV__ !== 'undefined' &&
-  __DEV__ &&
+export const getFeatureFlagChainId = (chainId: any) =>
+  typeof (global as any).__DEV__ !== 'undefined' &&
+  (global as any).__DEV__ &&
   allowedTestnetChainIds.includes(chainId)
     ? NETWORKS_CHAIN_ID.MAINNET
     : chainId;
@@ -37,11 +39,11 @@ export const SWAPS_SET_HAS_ONBOARDED = 'SWAPS_SET_HAS_ONBOARDED';
 const MAX_TOKENS_WITH_BALANCE = 5;
 
 // * Action Creator
-export const setSwapsLiveness = (chainId, featureFlags) => ({
+export const setSwapsLiveness = (chainId: any, featureFlags: any) => ({
   type: SWAPS_SET_LIVENESS,
   payload: { chainId, featureFlags },
 });
-export const setSwapsHasOnboarded = (hasOnboarded) => ({
+export const setSwapsHasOnboarded = (hasOnboarded: any) => ({
   type: SWAPS_SET_HAS_ONBOARDED,
   payload: hasOnboarded,
 });
@@ -380,11 +382,21 @@ export const swapsTopAssetsSelector = createSelector(
   },
 );
 
-// * Reducer
-export const initialState = {
-  isLive: true, // TODO: should we remove it?
-  hasOnboarded: true, // TODO: Once we have updated UI / content for the modal, we should enable it again.
+export interface SwapsChainState {
+  isLive: boolean;
+  featureFlags?: any;
+}
 
+export interface SwapsState {
+  isLive: boolean;
+  hasOnboarded: boolean;
+  featureFlags?: any;
+  [chainId: string]: any;
+}
+
+export const initialState: SwapsState = {
+  isLive: true,
+  hasOnboarded: true,
   featureFlags: undefined,
   '0x1': {
     isLive: true,
@@ -392,7 +404,15 @@ export const initialState = {
   },
 };
 
-function swapsReducer(state = initialState, action) {
+interface SwapsAction {
+  type: string;
+  payload?: any;
+}
+
+function swapsReducer(
+  state: SwapsState = initialState,
+  action: SwapsAction,
+): SwapsState {
   switch (action.type) {
     case SWAPS_SET_LIVENESS: {
       const { chainId: rawChainId, featureFlags } = action.payload;
