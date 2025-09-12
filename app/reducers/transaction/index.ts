@@ -1,21 +1,53 @@
 import { REHYDRATE } from 'redux-persist';
 import { getTxData, getTxMeta } from '../../util/transaction-reducer-helpers';
 
-const initialState = {
+export interface TransactionState {
+  ensRecipient?: string;
+  assetType?: string;
+  selectedAsset: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  transaction: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  warningGasPriceHigh?: boolean;
+  transactionTo?: string;
+  transactionToName?: string;
+  transactionFromName?: string;
+  transactionValue?: string;
+  symbol?: string;
+  paymentRequest?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  readableValue?: string;
+  id?: string;
+  type?: string;
+  proposedNonce?: string;
+  nonce?: string;
+  securityAlertResponses: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  useMax: boolean;
+  maxValueMode?: boolean;
+  [key: string]: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+}
+
+interface TransactionAction {
+  type: string;
+  selectedAsset?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  assetType?: string;
+  nonce?: string;
+  proposedNonce?: string;
+  from?: string;
+  ensRecipient?: string;
+  to?: string;
+  transactionToName?: string;
+  transactionFromName?: string;
+  transaction?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  asset?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  transactionId?: string;
+  securityAlertResponse?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  maxValueMode?: boolean;
+  value?: string;
+}
+
+const initialState: TransactionState = {
   ensRecipient: undefined,
   assetType: undefined,
   selectedAsset: {},
-  transaction: {
-    data: undefined,
-    from: undefined,
-    gas: undefined,
-    gasPrice: undefined,
-    to: undefined,
-    value: undefined,
-    // eip1559
-    maxFeePerGas: undefined,
-    maxPriorityFeePerGas: undefined,
-  },
+  transaction: {},
   warningGasPriceHigh: undefined,
   transactionTo: undefined,
   transactionToName: undefined,
@@ -32,7 +64,9 @@ const initialState = {
   useMax: false,
 };
 
-const getAssetType = (selectedAsset) => {
+const getAssetType = (
+  selectedAsset: any, // eslint-disable-line @typescript-eslint/no-explicit-any
+) => {
   let assetType;
   if (selectedAsset) {
     if (selectedAsset.tokenId) {
@@ -46,7 +80,10 @@ const getAssetType = (selectedAsset) => {
   return assetType;
 };
 
-const transactionReducer = (state = initialState, action) => {
+const transactionReducer = (
+  action: TransactionAction,
+  state: TransactionState = initialState,
+): TransactionState => {
   switch (action.type) {
     case REHYDRATE:
       return {
@@ -134,6 +171,7 @@ const transactionReducer = (state = initialState, action) => {
       };
     case 'SET_TRANSACTION_SECURITY_ALERT_RESPONSE': {
       const { transactionId, securityAlertResponse } = action;
+      if (!transactionId) return state;
       return {
         ...state,
         securityAlertResponses: {
@@ -167,4 +205,6 @@ const transactionReducer = (state = initialState, action) => {
 };
 export default transactionReducer;
 
-export const selectTransactionState = (state) => state.transaction;
+export const selectTransactionState = (state: {
+  transaction: TransactionState;
+}) => state.transaction;

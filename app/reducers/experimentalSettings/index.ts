@@ -1,21 +1,22 @@
-/* eslint-disable @typescript-eslint/default-param-last */
+import { ActionType } from '../../actions/experimental';
 
-import {
-  ActionType,
-  SetSecurityAlertsEnabled,
-} from '../../actions/experimental';
+export interface ExperimentalSettingsState {
+  securityAlertsEnabled: boolean;
+}
 
-const initialState = {
+const initialState: ExperimentalSettingsState = {
   securityAlertsEnabled: true,
 };
 
+interface ExperimentalSettingsAction {
+  securityAlertsEnabled: boolean;
+  type: string;
+}
+
 const experimentalSettingsReducer = (
-  state = initialState,
-  action: {
-    securityAlertsEnabled: SetSecurityAlertsEnabled;
-    type: string;
-  },
-) => {
+  action: ExperimentalSettingsAction,
+  state: ExperimentalSettingsState = initialState,
+): ExperimentalSettingsState => {
   switch (action.type) {
     case ActionType.SET_SECURITY_ALERTS_ENABLED:
       return {
