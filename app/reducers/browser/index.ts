@@ -14,7 +14,7 @@ export interface BrowserState {
   whitelist: string[];
   tabs: BrowserTab[];
   favicons: { origin: string; url: string }[];
-  activeTab: string | null;
+  activeTab: string | number | null;
   visitedDappsByHostname: Record<string, boolean>;
 }
 

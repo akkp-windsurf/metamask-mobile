@@ -11,11 +11,6 @@ import { FeatureFlags } from '@metamask/swaps-controller/dist/types';
 // Note: The reducer is written in JavaScript without proper TypeScript types,
 // so we need to use type assertions in some places
 
-interface SwapsAction {
-  type: string | null;
-  payload?: object | null;
-}
-
 interface SetLivenessPayload {
   chainId: string;
   featureFlags: FeatureFlags | null;
@@ -65,7 +60,7 @@ import reducer, {
   getFeatureFlagChainId,
 } from './index';
 
-const emptyAction: SwapsAction = { type: null };
+const emptyAction = { type: '@@INIT' } as any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 const DEFAULT_FEATURE_FLAGS = {
   ethereum: {

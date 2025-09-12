@@ -3,5 +3,5 @@ import { RootState } from '../../../../reducers';
 
 export const selectSignatureSecurityAlertResponse = (
   rootState: RootState,
-): { securityAlertResponse: SecurityAlertResponse } =>
-  rootState.signatureRequest;
+): SecurityAlertResponse | undefined =>
+  rootState.signatureRequest?.securityAlertResponse;

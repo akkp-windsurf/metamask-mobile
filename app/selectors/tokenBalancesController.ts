@@ -132,9 +132,15 @@ export const selectContractBalancesByContextualChainId = createSelector(
   (
     tokenBalancesControllerState: TokenBalancesControllerState,
     selectedInternalAccountAddress: string | undefined,
-    contextualChainId: string,
-  ) =>
-    tokenBalancesControllerState.tokenBalances?.[
-      selectedInternalAccountAddress as Hex
-    ]?.[contextualChainId as Hex] ?? {},
+    contextualChainId: string | null,
+  ): Record<`0x${string}`, `0x${string}`> => {
+    if (!contextualChainId) {
+      return {};
+    }
+    return (
+      tokenBalancesControllerState.tokenBalances?.[
+        selectedInternalAccountAddress as Hex
+      ]?.[contextualChainId as Hex] ?? {}
+    );
+  },
 );

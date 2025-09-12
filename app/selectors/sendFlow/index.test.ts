@@ -6,6 +6,7 @@ describe('sendFlow selectors', () => {
   const initialState: RootState = {
     ...initialRootState,
     networkOnboarded: {
+      ...initialRootState.networkOnboarded,
       sendFlowChainId: '0x1',
     },
   };
@@ -19,6 +20,7 @@ describe('sendFlow selectors', () => {
       const state = {
         ...initialState,
         networkOnboarded: {
+          ...initialState.networkOnboarded,
           sendFlowChainId: null,
         },
       };
@@ -33,11 +35,14 @@ describe('sendFlow selectors', () => {
       const state = {
         ...initialState,
         networkOnboarded: {
+          ...initialState.networkOnboarded,
           sendFlowChainId: undefined,
         },
       };
 
-      const result = selectSendFlowContextualChainId(state);
+      const result = selectSendFlowContextualChainId(
+        state as unknown as RootState,
+      );
       expect(result).toBeUndefined();
     });
 
@@ -67,11 +72,14 @@ describe('sendFlow selectors', () => {
         const state = {
           ...initialState,
           networkOnboarded: {
+            ...initialState.networkOnboarded,
             sendFlowChainId: chainId,
           },
         };
 
-        const result = selectSendFlowContextualChainId(state);
+        const result = selectSendFlowContextualChainId(
+          state as unknown as RootState,
+        );
         expect(result).toBe(expected);
       });
     });
