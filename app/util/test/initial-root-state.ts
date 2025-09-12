@@ -13,44 +13,65 @@ import { initialNavigationState } from '../../reducers/navigation';
 import { initialOnboardingState } from '../../reducers/onboarding';
 import { initialState as initialPerformanceState } from '../../core/redux/slices/performance';
 import { isTest } from './utils';
+
+import legalNoticesReducer from '../../reducers/legalNotices';
+import collectiblesReducer from '../../reducers/collectibles';
+import privacyReducer from '../../reducers/privacy';
+import bookmarksReducer from '../../reducers/bookmarks';
+import browserReducer from '../../reducers/browser';
+import modalsReducer from '../../reducers/modals';
+import settingsReducer from '../../reducers/settings';
+import alertReducer from '../../reducers/alert';
+import transactionReducer from '../../reducers/transaction';
+import wizardReducer from '../../reducers/wizard';
+import notificationReducer from '../../reducers/notification';
+import swapsReducer from '../../reducers/swaps';
+import infuraAvailabilityReducer from '../../reducers/infuraAvailability';
+import networkOnboardReducer from '../../reducers/networkSelector';
+import experimentalSettingsReducer from '../../reducers/experimentalSettings';
+import signatureRequestReducer from '../../reducers/signatureRequest';
+import rpcEventReducer from '../../reducers/rpcEvents';
+import accountsReducer from '../../reducers/accounts';
 // A cast is needed here because we use enums in some controllers, and TypeScript doesn't consider
 // the string value of an enum as satisfying an enum type.
 export const backgroundState: EngineState =
   initialBackgroundState as unknown as EngineState;
 
 const initialRootState: RootState = {
-  legalNotices: undefined,
-  collectibles: undefined,
+  legalNotices: legalNoticesReducer(undefined, { type: '@@INIT' }),
+  collectibles: collectiblesReducer(undefined, { type: '@@INIT' }),
   engine: { backgroundState },
   cronjobController: {
     storage: undefined,
   },
-  privacy: undefined,
-  bookmarks: undefined,
-  browser: undefined,
-  modals: undefined,
-  settings: undefined,
-  alert: undefined,
-  transaction: undefined,
+  privacy: privacyReducer(undefined, { type: '@@INIT' }),
+  bookmarks: bookmarksReducer(undefined, { type: '@@INIT' }),
+  browser: browserReducer(undefined, { type: '@@INIT' }),
+  modals: modalsReducer(undefined, { type: '@@INIT' }),
+  settings: settingsReducer(undefined, { type: '@@INIT' }),
+  alert: alertReducer(undefined, { type: '@@INIT' }),
+  transaction: transactionReducer(undefined, { type: '@@INIT' }),
   user: userInitialState,
-  wizard: undefined,
+  wizard: wizardReducer(undefined, { type: '@@INIT' }),
   onboarding: initialOnboardingState,
-  notification: undefined,
-  swaps: undefined,
+  notification: notificationReducer(undefined, { type: '@@INIT' }),
+  swaps: swapsReducer(undefined, { type: '@@INIT' }),
   fiatOrders: initialFiatOrdersState,
-  infuraAvailability: undefined,
+  infuraAvailability: infuraAvailabilityReducer(undefined, { type: '@@INIT' }),
   navigation: initialNavigationState,
-  networkOnboarded: undefined,
+  networkOnboarded: networkOnboardReducer(undefined, { type: '@@INIT' }),
   security: initialSecurityState,
-  signatureRequest: undefined,
+  signatureRequest: signatureRequestReducer(undefined, { type: '@@INIT' }),
   sdk: {
     connections: {},
     approvedHosts: {},
     dappConnections: {},
   },
-  experimentalSettings: undefined,
-  rpcEvents: undefined,
-  accounts: undefined,
+  experimentalSettings: experimentalSettingsReducer(undefined, {
+    type: '@@INIT',
+  }),
+  rpcEvents: rpcEventReducer(undefined, { type: '@@INIT' }),
+  accounts: accountsReducer(undefined, { type: '@@INIT' }),
   inpageProvider: initialInpageProvider,
   confirmationMetrics,
   originThrottling,

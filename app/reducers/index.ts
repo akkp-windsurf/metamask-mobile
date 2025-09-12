@@ -142,6 +142,6 @@ if (isTest) {
   baseReducers.performance = performanceReducer;
 }
 
-const rootReducer = combineReducers<RootState>(baseReducers);
+const rootReducer = combineReducers<RootState>(baseReducers as any); // eslint-disable-line @typescript-eslint/no-explicit-any
 
 export default rootReducer;
