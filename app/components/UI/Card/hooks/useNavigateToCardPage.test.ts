@@ -5,7 +5,7 @@ import { useNavigateToCardPage } from './useNavigateToCardPage';
 import { isCardUrl } from '../../../../util/url';
 import Routes from '../../../../constants/navigation/Routes';
 import { MetaMetricsEvents, useMetrics } from '../../../hooks/useMetrics';
-import { BrowserTab } from '../../Tokens/types';
+import { BrowserTab } from '../../../../reducers/browser';
 
 jest.mock('react-redux', () => ({
   useSelector: jest.fn(),

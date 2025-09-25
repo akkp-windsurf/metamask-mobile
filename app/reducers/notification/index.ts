@@ -2,7 +2,32 @@ import { createSelector } from 'reselect';
 import { NotificationTypes } from '../../util/notifications';
 const { TRANSACTION, SIMPLE } = NotificationTypes;
 
-export const initialState = {
+export interface TransactionNotification {
+  id: string;
+  isVisible: boolean;
+  autodismiss: number;
+  transaction: unknown;
+  status: string;
+  type: 'TRANSACTION';
+}
+
+export interface SimpleNotification {
+  id: string;
+  isVisible: boolean;
+  autodismiss: number;
+  title: string;
+  description: string;
+  status: string;
+  type: 'SIMPLE';
+}
+
+export type NotificationItem = TransactionNotification | SimpleNotification;
+
+export interface NotificationState {
+  notifications: NotificationItem[];
+}
+
+const initialState: NotificationState = {
   notifications: [],
 };
 
@@ -21,11 +46,11 @@ export const ACTIONS = {
   UPDATE_NOTIFICATION_STATUS: 'UPDATE_NOTIFICATION_STATUS',
 };
 
-const enqueue = (notifications, notification) => [
-  ...notifications,
-  notification,
-];
-const dequeue = (notifications) => notifications.slice(1);
+const enqueue = (
+  notifications: NotificationItem[],
+  notification: NotificationItem,
+) => [...notifications, notification];
+const dequeue = (notifications: NotificationItem[]) => notifications.slice(1);
 
 export const currentNotificationSelector = createSelector(
   (
@@ -35,7 +60,10 @@ export const currentNotificationSelector = createSelector(
   (notifications) => notifications[0] || {},
 );
 
-const notificationReducer = (state = initialState, action) => {
+const notificationReducer = (
+  action: { type: string; [key: string]: unknown },
+  state: NotificationState = initialState,
+): NotificationState => {
   const { notifications } = state;
   switch (action.type) {
     // make current notification isVisible props false
@@ -75,12 +103,13 @@ const notificationReducer = (state = initialState, action) => {
             {
               ...notifications[index],
               ...{
-                id: action.transaction.id,
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                id: (action.transaction as any).id,
                 isVisible: true,
-                autodismiss: action.autodismiss,
+                autodismiss: action.autodismiss as number,
                 transaction: action.transaction,
-                status: action.status,
-                type: TRANSACTION,
+                status: action.status as string,
+                type: TRANSACTION as 'TRANSACTION',
               },
             },
             ...notifications.slice(index + 1),
@@ -90,12 +119,13 @@ const notificationReducer = (state = initialState, action) => {
       return {
         ...state,
         notifications: enqueue(notifications, {
-          id: action.transaction.id,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          id: (action.transaction as any).id,
           isVisible: true,
-          autodismiss: action.autodismiss,
+          autodismiss: action.autodismiss as number,
           transaction: action.transaction,
-          status: action.status,
-          type: TRANSACTION,
+          status: action.status as string,
+          type: TRANSACTION as 'TRANSACTION',
         }),
       };
     }
@@ -109,13 +139,13 @@ const notificationReducer = (state = initialState, action) => {
             {
               ...notifications[index],
               ...{
-                id: action.id,
+                id: action.id as string,
                 isVisible: true,
-                autodismiss: action.autodismiss,
-                title: action.title,
-                description: action.description,
-                status: action.status,
-                type: SIMPLE,
+                autodismiss: action.autodismiss as number,
+                title: action.title as string,
+                description: action.description as string,
+                status: action.status as string,
+                type: SIMPLE as 'SIMPLE',
               },
             },
             ...notifications.slice(index + 1),
@@ -125,13 +155,13 @@ const notificationReducer = (state = initialState, action) => {
       return {
         ...state,
         notifications: enqueue(notifications, {
-          id: action.id,
+          id: action.id as string,
           isVisible: true,
-          autodismiss: action.autodismiss,
-          title: action.title,
-          description: action.description,
-          status: action.status,
-          type: SIMPLE,
+          autodismiss: action.autodismiss as number,
+          title: action.title as string,
+          description: action.description as string,
+          status: action.status as string,
+          type: SIMPLE as 'SIMPLE',
         }),
       };
     }
@@ -144,7 +174,7 @@ const notificationReducer = (state = initialState, action) => {
         ...state,
         notifications: [
           ...notifications.slice(0, index),
-          action.notification,
+          action.notification as NotificationItem,
           ...notifications.slice(index + 1),
         ],
       };
@@ -165,13 +195,13 @@ const notificationReducer = (state = initialState, action) => {
       return {
         ...state,
         notifications: enqueue(notifications, {
-          id: action.id,
+          id: action.id as string,
           isVisible: true,
-          autodismiss: action.autodismiss || 5000,
-          title: action.title,
-          description: action.description,
-          status: action.status,
-          type: SIMPLE,
+          autodismiss: (action.autodismiss as number) || 5000,
+          title: action.title as string,
+          description: action.description as string,
+          status: action.status as string,
+          type: SIMPLE as 'SIMPLE',
         }),
       };
     }
@@ -179,12 +209,13 @@ const notificationReducer = (state = initialState, action) => {
       return {
         ...state,
         notifications: enqueue(notifications, {
-          id: action.transaction.id,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          id: (action.transaction as any).id,
           isVisible: true,
-          autodismiss: action.autodismiss || 5000,
+          autodismiss: (action.autodismiss as number) || 5000,
           transaction: action.transaction,
-          status: action.status,
-          type: TRANSACTION,
+          status: action.status as string,
+          type: TRANSACTION as 'TRANSACTION',
         }),
       };
     }
@@ -200,4 +231,5 @@ const notificationReducer = (state = initialState, action) => {
       return state;
   }
 };
+export { initialState };
 export default notificationReducer;

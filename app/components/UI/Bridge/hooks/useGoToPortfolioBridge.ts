@@ -6,7 +6,7 @@ import { useSelector } from 'react-redux';
 import { useNavigation } from '@react-navigation/native';
 import { selectEvmChainId } from '../../../../selectors/networkController';
 
-import type { BrowserTab } from '../../Tokens/types';
+import type { BrowserTab } from '../../../../reducers/browser';
 import type { BrowserParams } from '../../../Views/Browser/Browser.types';
 import { getDecimalChainId } from '../../../../util/networks';
 import { useMetrics } from '../../../hooks/useMetrics';

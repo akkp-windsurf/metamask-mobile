@@ -1,6 +1,6 @@
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../../reducers';
-import { BrowserTab } from '../../Tokens/types';
+import { BrowserTab } from '../../../../reducers/browser';
 import { isCardUrl } from '../../../../util/url';
 import AppConstants from '../../../../core/AppConstants';
 import { NavigationProp, ParamListBase } from '@react-navigation/native';

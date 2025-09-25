@@ -10,23 +10,28 @@ import { compareTokenIds } from '../../util/tokens';
 import { createDeepEqualSelector } from '../../selectors/util';
 import { selectEnabledNetworksByNamespace } from '../../selectors/networkEnablementController';
 
-const favoritesSelector = (state) => state.collectibles.favorites;
+const favoritesSelector = (state: unknown) =>
+  (state as { collectibles: { favorites: unknown } }).collectibles.favorites;
 
-export const isNftFetchingProgressSelector = (state) =>
-  state.collectibles.isNftFetchingProgress;
+export const isNftFetchingProgressSelector = (state: unknown) =>
+  (state as { collectibles: { isNftFetchingProgress: boolean } }).collectibles
+    .isNftFetchingProgress;
 
 export const collectibleContractsSelector = createSelector(
   selectSelectedInternalAccountAddress,
   selectChainId,
   selectAllNftContracts,
-  (address, chainId, allNftContracts) =>
-    allNftContracts[address]?.[chainId] || [],
+  (address: unknown, chainId: unknown, allNftContracts: unknown) =>
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (allNftContracts as any)[address as string]?.[chainId as string] || [],
 );
 
 export const multichainCollectibleContractsSelector = createSelector(
   selectSelectedInternalAccountAddress,
   selectAllNftContracts,
-  (address, allNftContracts) => allNftContracts[address] || {},
+  (address: unknown, allNftContracts: unknown) =>
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (allNftContracts as any)[address as string] || {},
 );
 
 export const multichainCollectibleContractsByEnabledNetworksSelector =
@@ -34,15 +39,17 @@ export const multichainCollectibleContractsByEnabledNetworksSelector =
     selectSelectedInternalAccountAddress,
     selectAllNftContracts,
     selectEnabledNetworksByNamespace,
-    (address, allNftContracts, enabledNetworks) => {
-      const addressContracts = allNftContracts[address];
+    (address: unknown, allNftContracts: unknown, enabledNetworks: unknown) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const addressContracts = (allNftContracts as any)[address as string];
 
       if (!addressContracts || Object.keys(addressContracts).length === 0) {
         return {};
       }
 
       const enabledNetworksForEip155 =
-        enabledNetworks?.[KnownCaipNamespace.Eip155] || {};
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (enabledNetworks as any)?.[KnownCaipNamespace.Eip155] || {};
 
       if (
         !enabledNetworksForEip155 ||
@@ -59,7 +66,7 @@ export const multichainCollectibleContractsByEnabledNetworksSelector =
         return {};
       }
 
-      return enabledChainIds.reduce((acc, chainId) => {
+      return enabledChainIds.reduce((acc: Record<string, unknown>, chainId) => {
         acc[chainId] = addressContracts[chainId] || [];
         return acc;
       }, {});
@@ -70,13 +77,17 @@ export const collectiblesSelector = createDeepEqualSelector(
   selectSelectedInternalAccountAddress,
   selectChainId,
   selectAllNfts,
-  (address, chainId, allNfts) => allNfts[address]?.[chainId] || [],
+  (address: unknown, chainId: unknown, allNfts: unknown) =>
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (allNfts as any)[address as string]?.[chainId as string] || [],
 );
 
 export const multichainCollectiblesSelector = createDeepEqualSelector(
   selectSelectedInternalAccountAddress,
   selectAllNfts,
-  (address, allNfts) => allNfts[address] || {},
+  (address: unknown, allNfts: unknown) =>
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (allNfts as any)[address as string] || {},
 );
 
 export const multichainCollectiblesByEnabledNetworksSelector =
@@ -84,15 +95,17 @@ export const multichainCollectiblesByEnabledNetworksSelector =
     selectSelectedInternalAccountAddress,
     selectAllNfts,
     selectEnabledNetworksByNamespace,
-    (address, allNfts, enabledNetworks) => {
-      const addressNfts = allNfts[address];
+    (address: unknown, allNfts: unknown, enabledNetworks: unknown) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const addressNfts = (allNfts as any)[address as string];
 
       if (!addressNfts || Object.keys(addressNfts).length === 0) {
         return {};
       }
 
       const enabledNetworksForEip155 =
-        enabledNetworks?.[KnownCaipNamespace.Eip155] || {};
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (enabledNetworks as any)?.[KnownCaipNamespace.Eip155] || {};
 
       if (
         !enabledNetworksForEip155 ||
@@ -113,7 +126,7 @@ export const multichainCollectiblesByEnabledNetworksSelector =
 
       return Object.keys(addressNfts)
         .filter((chainId) => enabledChainIdsSet.has(chainId))
-        .reduce((acc, chainId) => {
+        .reduce((acc: Record<string, unknown>, chainId) => {
           acc[chainId] = addressNfts[chainId];
           return acc;
         }, {});
@@ -124,88 +137,120 @@ export const favoritesCollectiblesSelector = createSelector(
   selectSelectedInternalAccountAddress,
   selectChainId,
   favoritesSelector,
-  (address, chainId, favorites) => favorites[address]?.[chainId] || [],
+  (address: unknown, chainId: unknown, favorites: unknown) =>
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (favorites as any)[address as string]?.[chainId as string] || [],
 );
 
 export const isCollectibleInFavoritesSelector = createSelector(
   favoritesCollectiblesSelector,
-  (state, collectible) => collectible,
-  (favoriteCollectibles, collectible) =>
+  (_state: unknown, collectible: unknown) => collectible,
+  (favoriteCollectibles: unknown, collectible: unknown) =>
     Boolean(
-      favoriteCollectibles.find(
-        ({ tokenId, address }) =>
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (favoriteCollectibles as any[]).find(
+        ({ tokenId, address }: { tokenId: unknown; address: unknown }) =>
           // TO DO: Remove after moving favorites to controllers.
-          compareTokenIds(tokenId, collectible.tokenId) &&
-          address === collectible.address,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          compareTokenIds(tokenId as string, (collectible as any).tokenId) &&
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          address === (collectible as any).address,
       ),
     ),
 );
 
 const getFavoritesCollectibles = (
-  favoriteCollectibles,
-  selectedAddress,
-  chainId,
-) => favoriteCollectibles[selectedAddress]?.[chainId] || [];
+  favoriteCollectibles: unknown,
+  selectedAddress: unknown,
+  chainId: unknown,
+) =>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (favoriteCollectibles as any)[selectedAddress as string]?.[
+    chainId as string
+  ] || [];
 
 export const ADD_FAVORITE_COLLECTIBLE = 'ADD_FAVORITE_COLLECTIBLE';
 export const REMOVE_FAVORITE_COLLECTIBLE = 'REMOVE_FAVORITE_COLLECTIBLE';
 export const SHOW_NFT_FETCHING_LOADER = 'SHOW_NFT_FETCHING_LOADER';
 export const HIDE_NFT_FETCHING_LOADER = 'HIDE_NFT_FETCHING_LOADER';
 
-const initialState = {
+export interface FavoriteCollectible {
+  tokenId: string;
+  address: string;
+}
+
+export interface CollectiblesState {
+  favorites: Record<string, Record<string, FavoriteCollectible[]>>;
+  isNftFetchingProgress: boolean;
+}
+
+const initialState: CollectiblesState = {
   favorites: {},
   isNftFetchingProgress: false,
 };
 
-const collectiblesFavoritesReducer = (state = initialState, action) => {
+const collectiblesFavoritesReducer = (
+  action: { type: string; [key: string]: unknown },
+  state: CollectiblesState = initialState,
+): CollectiblesState => {
   switch (action.type) {
     case ADD_FAVORITE_COLLECTIBLE: {
-      const { selectedAddress, chainId, collectible } = action;
+      const { selectedAddress, chainId, collectible } = action as unknown as {
+        selectedAddress: string;
+        chainId: string;
+        collectible: unknown;
+      };
       const collectibles = getFavoritesCollectibles(
         state.favorites,
         selectedAddress,
         chainId,
       );
       collectibles.push({
-        tokenId: collectible.tokenId,
-        address: collectible.address,
+        tokenId: (collectible as { tokenId: string }).tokenId,
+        address: (collectible as { address: string }).address,
       });
       const selectedAddressCollectibles =
-        state.favorites[selectedAddress] || [];
+        state.favorites[selectedAddress as string] || [];
       return {
         ...state,
         favorites: {
           ...state.favorites,
-          [selectedAddress]: {
+          [selectedAddress as string]: {
             ...selectedAddressCollectibles,
-            [chainId]: collectibles.slice(),
+            [chainId as string]: collectibles.slice(),
           },
         },
       };
     }
     case REMOVE_FAVORITE_COLLECTIBLE: {
-      const { selectedAddress, chainId, collectible } = action;
+      const { selectedAddress, chainId, collectible } = action as unknown as {
+        selectedAddress: string;
+        chainId: string;
+        collectible: unknown;
+      };
       const collectibles = getFavoritesCollectibles(
         state.favorites,
         selectedAddress,
         chainId,
       );
       const indexToRemove = collectibles.findIndex(
-        ({ tokenId, address }) =>
+        ({ tokenId, address }: { tokenId: unknown; address: unknown }) =>
           // TO DO: Remove after moving favorites to controllers.
-          compareTokenIds(tokenId, collectible.tokenId) &&
-          address === collectible.address,
+          compareTokenIds(
+            tokenId as string,
+            (collectible as { tokenId: unknown }).tokenId as string,
+          ) && address === (collectible as { address: unknown }).address,
       );
       collectibles.splice(indexToRemove, 1);
       const selectedAddressCollectibles =
-        state.favorites[selectedAddress] || [];
+        state.favorites[selectedAddress as string] || [];
       return {
         ...state,
         favorites: {
           ...state.favorites,
-          [selectedAddress]: {
+          [selectedAddress as string]: {
             ...selectedAddressCollectibles,
-            [chainId]: collectibles.slice(),
+            [chainId as string]: collectibles.slice(),
           },
         },
       };
@@ -236,4 +281,5 @@ export const hideNftFetchingLoadingIndicator = () => ({
   type: HIDE_NFT_FETCHING_LOADER,
 });
 
+export { initialState };
 export default collectiblesFavoritesReducer;

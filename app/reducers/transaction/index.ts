@@ -1,21 +1,54 @@
 import { REHYDRATE } from 'redux-persist';
 import { getTxData, getTxMeta } from '../../util/transaction-reducer-helpers';
 
-const initialState = {
+export interface TransactionObject {
+  data?: string;
+  from?: string;
+  gas?: string;
+  gasPrice?: string;
+  to?: string;
+  value?: string;
+  maxFeePerGas?: string;
+  maxPriorityFeePerGas?: string;
+}
+
+export interface SelectedAsset {
+  tokenId?: string;
+  isETH?: boolean;
+  symbol?: string;
+  address?: string;
+}
+
+export interface TransactionState {
+  ensRecipient?: string;
+  assetType?: string;
+  selectedAsset: SelectedAsset | string;
+  transaction: Record<string, unknown>;
+  warningGasPriceHigh?: boolean;
+  transactionTo?: string;
+  transactionToName?: string;
+  transactionFromName?: string;
+  transactionValue?: string;
+  symbol?: string;
+  paymentRequest?: unknown;
+  readableValue?: string;
+  id?: string;
+  type?: string;
+  proposedNonce?: string;
+  nonce?: string;
+  securityAlertResponses: Record<string, unknown>;
+  useMax: boolean;
+  maxValueMode?: boolean;
+  origin?: string;
+  chainId?: string;
+  [key: string]: unknown;
+}
+
+const initialState: TransactionState = {
   ensRecipient: undefined,
   assetType: undefined,
   selectedAsset: {},
-  transaction: {
-    data: undefined,
-    from: undefined,
-    gas: undefined,
-    gasPrice: undefined,
-    to: undefined,
-    value: undefined,
-    // eip1559
-    maxFeePerGas: undefined,
-    maxPriorityFeePerGas: undefined,
-  },
+  transaction: {},
   warningGasPriceHigh: undefined,
   transactionTo: undefined,
   transactionToName: undefined,
@@ -32,7 +65,7 @@ const initialState = {
   useMax: false,
 };
 
-const getAssetType = (selectedAsset) => {
+const getAssetType = (selectedAsset: SelectedAsset) => {
   let assetType;
   if (selectedAsset) {
     if (selectedAsset.tokenId) {
@@ -46,7 +79,10 @@ const getAssetType = (selectedAsset) => {
   return assetType;
 };
 
-const transactionReducer = (state = initialState, action) => {
+const transactionReducer = (
+  action: { type: string | null; payload?: unknown; [key: string]: unknown },
+  state: TransactionState = initialState,
+): TransactionState => {
   switch (action.type) {
     case REHYDRATE:
       return {
@@ -60,31 +96,32 @@ const transactionReducer = (state = initialState, action) => {
       return {
         ...state,
         ...initialState,
-        selectedAsset: action.selectedAsset,
-        assetType: action.assetType,
+        selectedAsset: action.selectedAsset as SelectedAsset,
+        assetType: action.assetType as string | undefined,
       };
     case 'SET_NONCE':
       return {
         ...state,
-        nonce: action.nonce,
+        nonce: action.nonce as string | undefined,
       };
     case 'SET_PROPOSED_NONCE':
       return {
         ...state,
-        proposedNonce: action.proposedNonce,
+        proposedNonce: action.proposedNonce as string | undefined,
       };
     case 'SET_RECIPIENT':
       return {
         ...state,
         transaction: { ...state.transaction, from: action.from },
-        ensRecipient: action.ensRecipient,
-        transactionTo: action.to,
-        transactionToName: action.transactionToName,
-        transactionFromName: action.transactionFromName,
+        ensRecipient: action.ensRecipient as string | undefined,
+        transactionTo: action.to as string | undefined,
+        transactionToName: action.transactionToName as string | undefined,
+        transactionFromName: action.transactionFromName as string | undefined,
       };
     case 'SET_SELECTED_ASSET': {
-      const selectedAsset = action.selectedAsset;
-      const assetType = action.assetType || getAssetType(selectedAsset);
+      const selectedAsset = action.selectedAsset as SelectedAsset;
+      const assetType =
+        (action.assetType as string) || getAssetType(selectedAsset);
       return {
         ...state,
         selectedAsset,
@@ -94,20 +131,21 @@ const transactionReducer = (state = initialState, action) => {
     case 'PREPARE_TRANSACTION':
       return {
         ...state,
-        transaction: action.transaction,
+        transaction: action.transaction as Record<string, unknown>,
       };
     case 'SET_TRANSACTION_OBJECT': {
-      const selectedAsset = action.transaction.selectedAsset;
+      const transaction = action.transaction as Record<string, unknown>;
+      const selectedAsset = transaction.selectedAsset;
       if (selectedAsset) {
         const assetType = getAssetType(selectedAsset);
-        action.transaction.assetType = assetType;
+        transaction.assetType = assetType;
       }
-      const txMeta = getTxMeta(action.transaction);
+      const txMeta = getTxMeta(transaction);
       return {
         ...state,
         transaction: {
           ...state.transaction,
-          ...getTxData(action.transaction),
+          ...getTxData(action.transaction as Record<string, unknown>),
         },
         ...txMeta,
         // Retain the securityAlertResponses from the old state
@@ -115,11 +153,11 @@ const transactionReducer = (state = initialState, action) => {
       };
     }
     case 'SET_TOKENS_TRANSACTION': {
-      const selectedAsset = action.asset;
+      const selectedAsset = action.asset as SelectedAsset;
       const assetType = getAssetType(selectedAsset);
       return {
         ...state,
-        selectedAsset: action.asset,
+        selectedAsset,
         assetType,
       };
     }
@@ -129,8 +167,10 @@ const transactionReducer = (state = initialState, action) => {
         symbol: 'ETH',
         assetType: 'ETH',
         selectedAsset: { isETH: true, symbol: 'ETH' },
-        ...getTxMeta(action.transaction),
-        transaction: getTxData(action.transaction),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ...getTxMeta(action.transaction as any),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        transaction: getTxData(action.transaction as any),
       };
     case 'SET_TRANSACTION_SECURITY_ALERT_RESPONSE': {
       const { transactionId, securityAlertResponse } = action;
@@ -138,7 +178,7 @@ const transactionReducer = (state = initialState, action) => {
         ...state,
         securityAlertResponses: {
           ...state.securityAlertResponses,
-          [transactionId]: securityAlertResponse,
+          [transactionId as string]: securityAlertResponse,
         },
       };
     }
@@ -146,13 +186,13 @@ const transactionReducer = (state = initialState, action) => {
       const { transactionId } = action;
       return {
         ...state,
-        id: transactionId,
+        id: transactionId as string | undefined,
       };
     }
     case 'SET_MAX_VALUE_MODE': {
       return {
         ...state,
-        maxValueMode: action.maxValueMode,
+        maxValueMode: action.maxValueMode as boolean | undefined,
       };
     }
     case 'SET_TRANSACTION_VALUE': {
@@ -165,6 +205,9 @@ const transactionReducer = (state = initialState, action) => {
       return state;
   }
 };
+export { initialState };
 export default transactionReducer;
 
-export const selectTransactionState = (state) => state.transaction;
+export const selectTransactionState = (state: {
+  transaction: TransactionState;
+}) => state.transaction;

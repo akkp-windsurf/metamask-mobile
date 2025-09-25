@@ -1,10 +1,17 @@
 import { REHYDRATE } from 'redux-persist';
 
-const initialState = {
+export interface WizardState {
+  step: number;
+}
+
+const initialState: WizardState = {
   step: 0,
 };
 
-const onboardingWizardReducer = (state = initialState, action) => {
+const onboardingWizardReducer = (
+  action: { type: string; [key: string]: unknown },
+  state: WizardState = initialState,
+): WizardState => {
   switch (action.type) {
     case REHYDRATE:
       return {
@@ -13,10 +20,11 @@ const onboardingWizardReducer = (state = initialState, action) => {
     case 'SET_ONBOARDING_WIZARD_STEP':
       return {
         ...state,
-        step: action.step,
+        step: action.step as number,
       };
     default:
       return state;
   }
 };
+export { initialState };
 export default onboardingWizardReducer;

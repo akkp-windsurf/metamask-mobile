@@ -1,5 +1,12 @@
-export default {
+const ACTIONS = {
   STORE_PRIVACY_POLICY_SHOWN_DATE: 'STORE_PRIVACY_POLICY_SHOWN_DATE',
   STORE_PRIVACY_POLICY_CLICKED_OR_CLOSED:
     'STORE_PRIVACY_POLICY_CLICKED_OR_CLOSED',
 };
+
+export default ACTIONS;
+
+export interface LegalNoticesState {
+  newPrivacyPolicyToastClickedOrClosed: boolean;
+  newPrivacyPolicyToastShownDate: number | null;
+}
