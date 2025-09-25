@@ -430,7 +430,12 @@ export interface SwapsState {
   isLive: boolean;
   hasOnboarded: boolean;
   featureFlags?: SwapsFeatureFlags;
-  [chainId: string]: SwapsChainState | boolean | SwapsFeatureFlags | undefined;
+  [chainId: string]:
+    | SwapsChainState
+    | boolean
+    | SwapsFeatureFlags
+    | null
+    | undefined;
 }
 
 const initialState: SwapsState = {

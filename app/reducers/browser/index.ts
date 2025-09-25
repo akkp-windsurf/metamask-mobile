@@ -4,7 +4,7 @@ import { appendURLParams } from '../../util/browser';
 
 export interface BrowserTab {
   url: string;
-  id: string;
+  id: string | number;
   linkType?: string;
   image?: string;
   isArchived?: boolean;
