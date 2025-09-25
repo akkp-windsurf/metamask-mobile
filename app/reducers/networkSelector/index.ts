@@ -1,6 +1,6 @@
 import { SET_TRANSACTION_SEND_FLOW_CONTEXTUAL_CHAIN_ID } from '../../actions/sendFlow';
 
-export const initialState = {
+export const initialState: NetworkOnboardState = {
   networkOnboardedState: {},
   networkState: {
     showNetworkOnboarding: false,
@@ -21,46 +21,51 @@ export const initialState = {
  * @returns
  */
 
-function networkOnboardReducer(
-  state = initialState,
-  action: {
+export interface NetworkOnboardState {
+  networkOnboardedState: Record<string, boolean>;
+  networkState: {
+    showNetworkOnboarding: boolean;
     nativeToken: string;
     networkType: string;
     networkUrl: string;
+  };
+  switchedNetwork: {
+    networkUrl: string;
     networkStatus: boolean;
-    showNetworkOnboarding: boolean;
+  };
+  sendFlowChainId: string | null;
+}
+
+function networkOnboardReducer(
+  action: {
+    nativeToken?: string;
+    networkType?: string;
+    networkUrl?: string;
+    networkStatus?: boolean;
+    showNetworkOnboarding?: boolean;
     type: string;
     chainId?: string;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    payload: any;
-  } = {
-    nativeToken: '',
-    networkType: '',
-    networkUrl: '',
-    networkStatus: false,
-    showNetworkOnboarding: false,
-    type: '',
-    chainId: undefined,
-    payload: undefined,
+    payload?: unknown;
   },
-) {
+  state: NetworkOnboardState = initialState,
+): NetworkOnboardState {
   switch (action.type) {
     case 'SHOW_NETWORK_ONBOARDING':
       return {
         ...state,
         networkState: {
-          showNetworkOnboarding: action.showNetworkOnboarding,
-          nativeToken: action.nativeToken,
-          networkType: action.networkType,
-          networkUrl: action.networkUrl,
+          showNetworkOnboarding: action.showNetworkOnboarding as boolean,
+          nativeToken: action.nativeToken as string,
+          networkType: action.networkType as string,
+          networkUrl: action.networkUrl as string,
         },
       };
     case 'NETWORK_SWITCHED':
       return {
         ...state,
         switchedNetwork: {
-          networkUrl: action.networkUrl,
-          networkStatus: action.networkStatus,
+          networkUrl: action.networkUrl as string,
+          networkStatus: action.networkStatus as boolean,
         },
       };
     case 'NETWORK_ONBOARDED':
@@ -74,13 +79,13 @@ function networkOnboardReducer(
         },
         networkOnboardedState: {
           ...state.networkOnboardedState,
-          [action.payload]: true,
+          [action.payload as string]: true,
         },
       };
     case SET_TRANSACTION_SEND_FLOW_CONTEXTUAL_CHAIN_ID: {
       return {
         ...state,
-        sendFlowChainId: action.chainId,
+        sendFlowChainId: action.chainId as string | null,
       };
     }
     default:

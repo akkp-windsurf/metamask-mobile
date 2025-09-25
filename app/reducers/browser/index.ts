@@ -2,19 +2,48 @@ import { BrowserActionTypes } from '../../actions/browser';
 import AppConstants from '../../core/AppConstants';
 import { appendURLParams } from '../../util/browser';
 
-const initialState = {
+export interface BrowserTab {
+  url: string;
+  id: string;
+  linkType?: string;
+  image?: string;
+  isArchived?: boolean;
+}
+
+export interface BrowserHistoryItem {
+  url: string;
+  name: string;
+}
+
+export interface BrowserFavicon {
+  origin: string;
+  url: string;
+}
+
+export interface BrowserState {
+  history: BrowserHistoryItem[];
+  whitelist: string[];
+  tabs: BrowserTab[];
+  favicons: BrowserFavicon[];
+  activeTab: string | number | null;
+  visitedDappsByHostname: Record<string, boolean>;
+}
+
+const initialState: BrowserState = {
   history: [],
   whitelist: [],
   tabs: [],
   favicons: [],
   activeTab: null,
-  // Keep track of viewed Dapps, which is used for MetaMetricsEvents.DAPP_VIEWED event
   visitedDappsByHostname: {},
 };
-const browserReducer = (state = initialState, action) => {
+const browserReducer = (
+  action: { type: string | null; payload?: unknown; [key: string]: unknown },
+  state: BrowserState = initialState,
+): BrowserState => {
   switch (action.type) {
     case BrowserActionTypes.ADD_TO_VIEWED_DAPP: {
-      const { hostname } = action;
+      const hostname = action.hostname as string;
       return {
         ...state,
         visitedDappsByHostname: {
@@ -24,7 +53,8 @@ const browserReducer = (state = initialState, action) => {
       };
     }
     case 'ADD_TO_BROWSER_HISTORY': {
-      const { url, name } = action;
+      const url = action.url as string;
+      const name = action.name as string;
 
       return {
         ...state,
@@ -34,7 +64,7 @@ const browserReducer = (state = initialState, action) => {
     case 'ADD_TO_BROWSER_WHITELIST':
       return {
         ...state,
-        whitelist: [...state.whitelist, action.url],
+        whitelist: [...state.whitelist, action.url as string],
       };
     case 'CLEAR_BROWSER_HISTORY':
       return {
@@ -44,13 +74,19 @@ const browserReducer = (state = initialState, action) => {
         tabs: [
           {
             url: appendURLParams(AppConstants.HOMEPAGE_URL, {
-              metricsEnabled: action.metricsEnabled,
-              marketingEnabled: action.marketingEnabled,
+              metricsEnabled: action.metricsEnabled as
+                | string
+                | number
+                | boolean,
+              marketingEnabled: action.marketingEnabled as
+                | string
+                | number
+                | boolean,
             }).href,
-            id: action.id,
+            id: action.id as string,
           },
         ],
-        activeTab: action.id,
+        activeTab: action.id as string,
       };
     case 'CLOSE_ALL_TABS':
       return {
@@ -63,9 +99,9 @@ const browserReducer = (state = initialState, action) => {
         tabs: [
           ...state.tabs,
           {
-            url: action.url,
-            ...(action.linkType && { linkType: action.linkType }),
-            id: action.id,
+            url: action.url as string,
+            ...(action.linkType ? { linkType: action.linkType as string } : {}),
+            id: action.id as string,
           },
         ],
       };
@@ -77,14 +113,14 @@ const browserReducer = (state = initialState, action) => {
     case 'SET_ACTIVE_TAB':
       return {
         ...state,
-        activeTab: action.id,
+        activeTab: action.id as string,
       };
     case 'UPDATE_TAB':
       return {
         ...state,
         tabs: state.tabs.map((tab) => {
           if (tab.id === action.id) {
-            return { ...tab, ...action.data };
+            return { ...tab, ...(action.data as object) };
           }
           return { ...tab };
         }),
@@ -93,7 +129,7 @@ const browserReducer = (state = initialState, action) => {
       return {
         ...state,
         favicons: [
-          { origin: action.origin, url: action.url },
+          { origin: action.origin as string, url: action.url as string },
           ...state.favicons,
         ].slice(0, AppConstants.FAVICON_CACHE_MAX_SIZE),
       };
@@ -101,4 +137,5 @@ const browserReducer = (state = initialState, action) => {
       return state;
   }
 };
+export { initialState };
 export default browserReducer;

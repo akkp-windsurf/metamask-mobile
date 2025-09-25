@@ -5,22 +5,27 @@ import {
   SetSecurityAlertsEnabled,
 } from '../../actions/experimental';
 
-const initialState = {
+export const initialState: ExperimentalSettingsState = {
   securityAlertsEnabled: true,
 };
 
+export interface ExperimentalSettingsState {
+  securityAlertsEnabled: boolean;
+}
+
 const experimentalSettingsReducer = (
-  state = initialState,
+  state: ExperimentalSettingsState = initialState,
   action: {
-    securityAlertsEnabled: SetSecurityAlertsEnabled;
+    securityAlertsEnabled?: SetSecurityAlertsEnabled;
     type: string;
   },
-) => {
+): ExperimentalSettingsState => {
   switch (action.type) {
     case ActionType.SET_SECURITY_ALERTS_ENABLED:
       return {
         ...state,
-        securityAlertsEnabled: action.securityAlertsEnabled,
+        securityAlertsEnabled:
+          action.securityAlertsEnabled as unknown as boolean,
       };
     default:
       return state;

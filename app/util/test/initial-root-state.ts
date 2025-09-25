@@ -13,44 +13,62 @@ import { initialNavigationState } from '../../reducers/navigation';
 import { initialOnboardingState } from '../../reducers/onboarding';
 import { initialState as initialPerformanceState } from '../../core/redux/slices/performance';
 import { isTest } from './utils';
+import { initialState as legalNoticesInitialState } from '../../reducers/legalNotices';
+import { initialState as collectiblesInitialState } from '../../reducers/collectibles';
+import { initialState as privacyInitialState } from '../../reducers/privacy';
+import { initialState as bookmarksInitialState } from '../../reducers/bookmarks';
+import { initialState as browserInitialState } from '../../reducers/browser';
+import { initialState as modalsInitialState } from '../../reducers/modals';
+import { initialState as settingsInitialState } from '../../reducers/settings';
+import { initialState as alertInitialState } from '../../reducers/alert';
+import { initialState as transactionInitialState } from '../../reducers/transaction';
+import { initialState as wizardInitialState } from '../../reducers/wizard';
+import { initialState as notificationInitialState } from '../../reducers/notification';
+import { initialState as swapsInitialState } from '../../reducers/swaps';
+import { initialState as infuraAvailabilityInitialState } from '../../reducers/infuraAvailability';
+import { initialState as networkOnboardedInitialState } from '../../reducers/networkSelector';
+import { initialState as rpcEventsInitialState } from '../../reducers/rpcEvents';
+import { initialState as accountsInitialState } from '../../reducers/accounts';
+import { initialState as experimentalSettingsInitialState } from '../../reducers/experimentalSettings';
+import { initialState as signatureRequestInitialState } from '../../reducers/signatureRequest';
 // A cast is needed here because we use enums in some controllers, and TypeScript doesn't consider
 // the string value of an enum as satisfying an enum type.
 export const backgroundState: EngineState =
   initialBackgroundState as unknown as EngineState;
 
 const initialRootState: RootState = {
-  legalNotices: undefined,
-  collectibles: undefined,
+  legalNotices: legalNoticesInitialState,
+  collectibles: collectiblesInitialState,
   engine: { backgroundState },
   cronjobController: {
     storage: undefined,
   },
-  privacy: undefined,
-  bookmarks: undefined,
-  browser: undefined,
-  modals: undefined,
-  settings: undefined,
-  alert: undefined,
-  transaction: undefined,
+  privacy: privacyInitialState,
+  bookmarks: bookmarksInitialState,
+  browser: browserInitialState,
+  modals: modalsInitialState,
+  settings: settingsInitialState,
+  alert: alertInitialState,
+  transaction: transactionInitialState,
   user: userInitialState,
-  wizard: undefined,
+  wizard: wizardInitialState,
   onboarding: initialOnboardingState,
-  notification: undefined,
-  swaps: undefined,
+  notification: notificationInitialState,
+  swaps: swapsInitialState,
   fiatOrders: initialFiatOrdersState,
-  infuraAvailability: undefined,
+  infuraAvailability: infuraAvailabilityInitialState,
   navigation: initialNavigationState,
-  networkOnboarded: undefined,
+  networkOnboarded: networkOnboardedInitialState,
   security: initialSecurityState,
-  signatureRequest: undefined,
+  signatureRequest: signatureRequestInitialState,
   sdk: {
     connections: {},
     approvedHosts: {},
     dappConnections: {},
   },
-  experimentalSettings: undefined,
-  rpcEvents: undefined,
-  accounts: undefined,
+  experimentalSettings: experimentalSettingsInitialState,
+  rpcEvents: rpcEventsInitialState,
+  accounts: accountsInitialState,
   inpageProvider: initialInpageProvider,
   confirmationMetrics,
   originThrottling,

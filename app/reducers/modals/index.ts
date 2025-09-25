@@ -1,4 +1,15 @@
-const initialState = {
+export interface ModalsState {
+  networkModalVisible: boolean;
+  shouldNetworkSwitchPopToWallet: boolean;
+  collectibleContractModalVisible: boolean;
+  dappTransactionModalVisible: boolean;
+  signMessageModalVisible: boolean;
+  infoNetworkModalVisible?: boolean;
+  receiveAsset?: unknown;
+  receiveModalVisible?: boolean;
+}
+
+const initialState: ModalsState = {
   networkModalVisible: false,
   shouldNetworkSwitchPopToWallet: true,
   collectibleContractModalVisible: false,
@@ -6,13 +17,17 @@ const initialState = {
   signMessageModalVisible: true,
 };
 
-const modalsReducer = (state = initialState, action) => {
+const modalsReducer = (
+  action: { type: string; [key: string]: unknown },
+  state: ModalsState = initialState,
+): ModalsState => {
   switch (action.type) {
     case 'TOGGLE_NETWORK_MODAL':
       return {
         ...state,
         networkModalVisible: !state.networkModalVisible,
-        shouldNetworkSwitchPopToWallet: action.shouldNetworkSwitchPopToWallet,
+        shouldNetworkSwitchPopToWallet:
+          action.shouldNetworkSwitchPopToWallet as boolean,
       };
     case 'TOGGLE_COLLECTIBLE_CONTRACT_MODAL':
       return {
@@ -31,7 +46,7 @@ const modalsReducer = (state = initialState, action) => {
         dappTransactionModalVisible:
           action.show === null
             ? !state.dappTransactionModalVisible
-            : action.show,
+            : (action.show as boolean),
       };
     case 'TOGGLE_INFO_NETWORK_MODAL':
       if (action.show === false) {
@@ -59,4 +74,5 @@ const modalsReducer = (state = initialState, action) => {
       return state;
   }
 };
+export { initialState };
 export default modalsReducer;
